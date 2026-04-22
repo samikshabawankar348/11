@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HTML5 APIs Demo</title>
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        background: #f4f6f9;
+    }
+
+    header {
+        background: linear-gradient(135deg, #4CAF50, #2c3e50);
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        transition: 0.3s;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    h2 {
+        margin-top: 0;
+        color: #2c3e50;
+    }
+
+    /* Drag */
+    #dragBox {
+        width: 120px;
+        padding: 10px;
+        background: #3498db;
+        color: white;
+        text-align: center;
+        border-radius: 6px;
+        cursor: grab;
+        margin-bottom: 10px;
+    }
+
+    #dropArea {
+        width: 100%;
+        height: 120px;
+        border: 2px dashed #3498db;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555;
+    }
+
+    /* Buttons */
+    button {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 6px;
+        background: #4CAF50;
+        color: white;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background: #388E3C;
+    }
+
+    input {
+        padding: 8px;
+        width: 80%;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        margin-top: 10px;
+    }
+
+    #map {
+        width: 100%;
+        height: 250px;
+        margin-top: 10px;
+        border-radius: 10px;
+    }
+
+    footer {
+        text-align: center;
+        padding: 10px;
+        color: #777;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>HTML5 APIs Demonstration</h1>
+    <p>Drag & Drop | Geolocation | Web Storage</p>
+</header>
+
+<div class="container">
+
+    <!-- Drag & Drop -->
+    <div class="card">
+        <h2>🟦 Drag & Drop</h2>
+        <div id="dragBox" draggable="true">Drag Me</div>
+        <div id="dropArea">Drop Here</div>
+    </div>
+
+    <!-- Geolocation -->
+    <div class="card">
+        <h2>📍 Geolocation</h2>
+        <button onclick="getLocation()">Get Location</button>
+        <p id="location"></p>
+        <div id="map"></div>
+    </div>
+
+    <!-- Web Storage -->
+    <div class="card">
+        <h2>💾 Web Storage</h2>
+        <input type="text" id="username" placeholder="Enter your name">
+        <br>
+        <button onclick="saveData()">Save</button>
+        <button onclick="loadData()">Load</button>
+        <p id="output"></p>
+    </div>
+
+</div>
+
+<footer>
+    © HTML5 APIs Demo Project
+</footer>
+
+<script>
+/* Drag & Drop */
+let dragBox = document.getElementById("dragBox");
+let dropArea = document.getElementById("dropArea");
+
+dragBox.addEventListener("dragstart", function(e) {
+    e.dataTransfer.setData("text", "dragBox");
+});
+
+dropArea.addEventListener("dragover", function(e) {
+    e.preventDefault();
+});
+
+dropArea.addEventListener("drop", function(e) {
+    e.preventDefault();
+    let data = e.dataTransfer.getData("text");
+    dropArea.innerHTML = "";
+    dropArea.appendChild(document.getElementById(data));
+});
+
+/* Geolocation + Map */
+function getLocation() {
+    let loc = document.getElementById("location");
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                let lat = position.coords.latitude;
+                let lon = position.coords.longitude;
+
+                loc.innerHTML = 
+                    "Latitude: " + lat + "<br>Longitude: " + lon;
+
+                showMap(lat, lon);
+            },
+            function(error) {
+                loc.innerHTML = "Error: " + error.message;
+            }
+        );
+    } else {
+        loc.innerHTML = "Geolocation not supported";
+    }
+}
+
+function showMap(lat, lon) {
+    let userLocation = { lat: lat, lng: lon };
+
+    let map = new google.maps.Map(document.getElementById("map"), {
+        center: userLocation,
+        zoom: 14
+    });
+
+    new google.maps.Marker({
+        position: userLocation,
+        map: map
+    });
+}
+
+/* Web Storage */
+function saveData() {
+    let name = document.getElementById("username").value;
+    localStorage.setItem("name", name);
+    alert("Saved successfully!");
+}
+
+function loadData() {
+    let name = localStorage.getItem("name");
+    document.getElementById("output").innerHTML =
+        name ? "Stored Name: " + name : "No data found";
+}
+</script>
+
+<!-- Google Maps API -->
+<script async defer
+src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY">
+</script>
+
+</body>
+</html>
